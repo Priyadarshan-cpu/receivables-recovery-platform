@@ -1,5 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '@/auth/AuthProvider';
+import ProtectedRoute from '@/auth/ProtectedRoute';
 import AppLayout from '@/components/layout/AppLayout';
+import AuthPage from '@/pages/AuthPage';
 import Dashboard from '@/pages/Dashboard';
 import Customers from '@/pages/Customers';
 import Invoices from '@/pages/Invoices';
@@ -12,19 +15,30 @@ import Settings from '@/pages/Settings';
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/customers" element={<Customers />} />
-          <Route path="/invoices" element={<Invoices />} />
-          <Route path="/payments" element={<Payments />} />
-          <Route path="/overdue" element={<OverdueAccounts />} />
-          <Route path="/assistant" element={<Assistant />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/settings" element={<Settings />} />
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<AuthPage />} />
+
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/customers" element={<Customers />} />
+            <Route path="/invoices" element={<Invoices />} />
+            <Route path="/payments" element={<Payments />} />
+            <Route path="/overdue" element={<OverdueAccounts />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

@@ -1,4 +1,6 @@
-import { Menu, Search, Bell } from 'lucide-react';
+import { useState } from 'react';
+import { Menu, Search, Bell, LogOut, Loader2 } from 'lucide-react';
+import { useAuth } from '@/auth/authContext';
 import { cn } from '@/lib/utils';
 
 interface TopbarProps {
@@ -6,6 +8,29 @@ interface TopbarProps {
 }
 
 export default function Topbar({ onOpenMobileSidebar }: TopbarProps) {
+  const { user, profile, business, signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const initials = (profile?.full_name ?? user?.email ?? 'U')
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+
+  const displayName = profile?.full_name ?? user?.email ?? 'Account';
+  const roleLabel = business?.name ?? 'Collections Manager';
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
       <button
@@ -40,13 +65,27 @@ export default function Topbar({ onOpenMobileSidebar }: TopbarProps) {
           )}
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
-            SC
+            {initials}
           </div>
           <div className="hidden text-left sm:block">
-            <p className="text-sm font-semibold text-slate-900">Sarah Chen</p>
-            <p className="text-xs text-slate-500">Collections Manager</p>
+            <p className="text-sm font-semibold text-slate-900">{displayName}</p>
+            <p className="text-xs text-slate-500">{roleLabel}</p>
           </div>
         </div>
+
+        <button
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+          aria-label="Sign out"
+        >
+          {signingOut ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <LogOut className="h-4 w-4" />
+          )}
+          <span className="hidden sm:inline">Sign out</span>
+        </button>
       </div>
     </header>
   );
